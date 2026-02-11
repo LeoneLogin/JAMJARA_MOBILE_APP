@@ -1,0 +1,22 @@
+#!/bin/sh
+
+# Auto-push after each commit (can be disabled per-command with AUTO_PUSH_DISABLED=1).
+if [ "$AUTO_PUSH_DISABLED" = "1" ]; then
+  exit 0
+fi
+
+BRANCH="$(git rev-parse --abbrev-ref HEAD 2>/dev/null)"
+if [ -z "$BRANCH" ] || [ "$BRANCH" = "HEAD" ]; then
+  exit 0
+fi
+
+REMOTE_NAME="origin"
+if ! git remote get-url "$REMOTE_NAME" >/dev/null 2>&1; then
+  exit 0
+fi
+
+if git rev-parse --abbrev-ref --symbolic-full-name "@{u}" >/dev/null 2>&1; then
+  git push "$REMOTE_NAME" "$BRANCH"
+else
+  git push -u "$REMOTE_NAME" "$BRANCH"
+fi
